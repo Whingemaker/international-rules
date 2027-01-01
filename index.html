@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>International Rules 3D — Australia v Ireland</title>
+<meta name="claude:search" content="A 3D International Rules football match simulator that you watch rather than play, with Australia facing Ireland. Choose which team is at home, the stadium, the time of day and the weather, then follow the match from broadcast-style cameras with a live score graphic, commentary captions and instant replays.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Watch a simulated 3D International Rules football match between Australia and Ireland.">
+<meta name="theme-color" content="#071226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Int'l Rules 3D">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="3D view of the match"></canvas>
+
+  <div id="ui">
+    <!-- ======================= main menu ======================= -->
+    <section id="menu" class="menu glass" hidden aria-label="Match setup">
+      <header class="menu-head">
+        <div class="kicker">International Rules &middot; Test match</div>
+        <h1 id="m-title"><span id="m-t0">Australia</span><span class="v">v</span><span id="m-t1">Ireland</span></h1>
+        <div class="sub" id="m-sub"></div>
+      </header>
+      <div class="menu-body" id="m-body">
+        <div class="field">
+          <div class="label">Home team</div>
+          <div class="seg" id="m-home" role="radiogroup" aria-label="Home team"></div>
+        </div>
+        <div class="field">
+          <div class="label">Stadium</div>
+          <div class="seg tabs" id="m-country" role="tablist" aria-label="Country"></div>
+          <div class="stadia" id="m-stadia" role="radiogroup" aria-label="Stadium"></div>
+        </div>
+        <div class="field">
+          <div class="label">Time of day</div>
+          <div class="seg" id="m-time" role="radiogroup" aria-label="Time of day"></div>
+        </div>
+        <div class="field">
+          <div class="label">Weather</div>
+          <div class="chips" id="m-weather" role="radiogroup" aria-label="Weather"></div>
+        </div>
+        <div class="field">
+          <div class="label">Quarter length</div>
+          <div class="seg" id="m-qlen" role="radiogroup" aria-label="Quarter length"></div>
+        </div>
+        <div class="field">
+          <div class="label">Graphics quality</div>
+          <div class="seg" id="m-quality" role="radiogroup" aria-label="Graphics quality"></div>
+        </div>
+        <div class="field">
+          <button class="switch" id="m-leader" role="switch" aria-checked="true">
+            <span class="switch-text"><b>Leader on top</b><small>Score graphic swaps the teams when the lead changes</small></span>
+            <span class="switch-track"><span class="switch-knob"></span></span>
+          </button>
+        </div>
+      </div>
+      <footer class="menu-foot">
+        <button id="m-start" class="cta"><span data-icon="play"></span><span>Start match</span></button>
+      </footer>
+    </section>
+    <button id="m-fs" class="round glass" hidden aria-label="Full screen"><span data-icon="fullscreen"></span></button>
+
+    <!-- ======================= match HUD ======================= -->
+    <div id="hud" hidden>
+      <div class="bug" id="bug" role="button" tabindex="0" aria-expanded="false" aria-label="Score. Tap for goals, overs and behinds"><div class="lc"><div class="bq" id="bug-q">Q1</div><div class="bc" id="bug-time">00:00</div></div><div class="rows"><div class="row t0" id="bug-r0"><span class="ab">AUS</span><span class="pt">0</span></div><div class="row t1" id="bug-r1"><span class="ab">IRE</span><span class="pt">0</span></div></div><div class="brk" id="bug-brk"><div class="in"><div class="hd"><span>Goals</span><span>Overs</span><span>Behinds</span></div><div class="row t0" id="bd-r0"><b>0</b><b>0</b><b>0</b></div><div class="row t1" id="bd-r1"><b>0</b><b>0</b><b>0</b></div></div></div></div>
+
+      <div id="replay-tag" class="replay-tag" hidden><span class="dot"></span>REPLAY<small>tap to skip</small></div>
+
+      <div id="caption" class="caption" aria-live="polite"><span class="cap-stripe"></span><span class="cap-kind" id="cap-kind"></span><span class="cap-text" id="cap-text"></span></div>
+      <div id="ticker" class="ticker" aria-live="off"><span id="ticker-text"></span></div>
+
+      <div id="cam-pop" class="pop glass" hidden role="menu" aria-label="Camera"></div>
+      <div id="bar" class="bar glass" role="toolbar" aria-label="Match controls">
+        <button id="b-play" aria-label="Pause"><span data-icon="pause"></span></button>
+        <button id="b-speed" class="txt" aria-label="Simulation speed">1&times;</button>
+        <button id="b-cam" aria-label="Camera" aria-haspopup="true"><span data-icon="camera"></span></button>
+        <button id="b-sound" aria-label="Sound"><span data-icon="sound"></span></button>
+        <button id="b-fs" aria-label="Full screen"><span data-icon="fullscreen"></span></button>
+        <button id="b-menu" aria-label="Back to menu"><span data-icon="exit"></span></button>
+      </div>
+    </div>
+
+    <!-- ======================= panels ======================= -->
+    <div id="panel" class="modal" hidden>
+      <div class="card glass" role="dialog" aria-labelledby="panel-title">
+        <div class="kicker" id="panel-kicker"></div>
+        <h2 id="panel-title"></h2>
+        <div class="tally" id="panel-tally"></div>
+        <div class="actions">
+          <button id="panel-continue" class="cta small"></button>
+          <button id="panel-rematch" class="ghost">Rematch</button>
+          <button id="panel-menu" class="ghost">Main menu</button>
+        </div>
+      </div>
+    </div>
+    <div id="confirm" class="modal dim" hidden>
+      <div class="card glass narrow" role="alertdialog" aria-labelledby="confirm-title">
+        <h2 id="confirm-title">Leave this match?</h2>
+        <p>The match in progress will be abandoned.</p>
+        <div class="actions">
+          <button id="confirm-no" class="cta small">Keep watching</button>
+          <button id="confirm-yes" class="ghost">Leave match</button>
+        </div>
+      </div>
+    </div>
+    <div id="loading" class="loading" hidden><span class="spin"></span><span id="loading-text">Preparing the ground</span></div>
+  </div>
+  <div id="notice" class="notice" hidden></div>
+</div>
+
+<script src="three.min.js"></script>
+<script src="config.js"></script>
+<script src="sim.js"></script>
+<script src="players.js"></script>
+<script src="stadium.js"></script>
+<script src="pitch.js"></script>
+<script src="environment.js"></script>
+<script src="audio.js"></script>
+<script src="camera.js"></script>
+<script src="hud.js"></script>
+<script src="main.js"></script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script>
+</body>
+</html>

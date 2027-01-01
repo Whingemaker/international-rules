@@ -1,0 +1,16 @@
+{
+  "name": "International Rules 3D — Australia v Ireland",
+  "short_name": "Int'l Rules 3D",
+  "description": "Watch a simulated 3D International Rules football match between Australia and Ireland.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#071226",
+  "theme_color": "#071226",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
